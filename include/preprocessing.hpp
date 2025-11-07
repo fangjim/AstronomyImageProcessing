@@ -2,6 +2,7 @@
 #define PREPROCESSING_HPP
 
 #include <vector>
+#include <cstddef>  // for size_t
 
 namespace astro {
 

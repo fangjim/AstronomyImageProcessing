@@ -1,0 +1,126 @@
+================================================
+Astronomy Image Processing Suite - Quick Demo
+================================================
+
+Using conda environment: astro-processing
+GCC version: x86_64-conda-linux-gnu-gcc (conda-forge gcc 11.4.0-13) 11.4.0
+
+[1;33mBuilding the project...[0m
+-- Using conda GCC for CUDA: /home/jim/miniconda3/envs/astro-processing/bin/x86_64-conda-linux-gnu-gcc
+-- The CXX compiler identification is GNU 11.4.0
+-- The CUDA compiler identification is NVIDIA 12.3.107 with host compiler GNU 11.4.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /home/jim/miniconda3/envs/astro-processing/bin/x86_64-conda-linux-gnu-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /usr/local/cuda/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+CMake Warning (dev) at CMakeLists.txt:33 (find_package):
+  Policy CMP0146 is not set: The FindCUDA module is removed.  Run "cmake
+  --help-policy CMP0146" for policy details.  Use the cmake_policy command to
+  set the policy and suppress this warning.
+
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found CUDA: /usr/local/cuda (found version "12.3")
+-- Found CUDAToolkit: /usr/local/cuda/targets/x86_64-linux/include (found version "12.3.107")
+-- CFITSIO include: /home/jim/miniconda3/envs/astro-processing/include
+-- CFITSIO library: /home/jim/miniconda3/envs/astro-processing/lib/libcfitsio.so
+-- Google Test not found, fetching from GitHub...
+CMake Deprecation Warning at build/_deps/googletest-src/CMakeLists.txt:4 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- The C compiler identification is GNU 11.4.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /home/jim/miniconda3/envs/astro-processing/bin/x86_64-conda-linux-gnu-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+CMake Deprecation Warning at build/_deps/googletest-src/googlemock/CMakeLists.txt:39 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Deprecation Warning at build/_deps/googletest-src/googletest/CMakeLists.txt:49 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Found Python: /usr/bin/python3.13 (found version "3.13.9") found components: Interpreter
+-- Build type: Release
+-- C++ compiler: /home/jim/miniconda3/envs/astro-processing/bin/x86_64-conda-linux-gnu-g++
+-- CUDA compiler: /usr/local/cuda/bin/nvcc
+-- Configuring done (8.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/jim/Workspace/AstronomyImageProcessing/build
+[ 14%] Building CXX object CMakeFiles/astro_process.dir/src/memory_manager.cpp.o
+[ 14%] Building CXX object _deps/googletest-build/googletest/CMakeFiles/gtest.dir/src/gtest-all.cc.o
+[ 14%] Building CXX object CMakeFiles/astro_process.dir/src/main.cpp.o
+[ 19%] Building CUDA object CMakeFiles/astro_process.dir/src/cuda/fft_processor.cu.o
+[ 23%] Building CXX object CMakeFiles/astro_process.dir/src/fits_io.cpp.o
+[ 28%] Building CXX object CMakeFiles/astro_process.dir/src/preprocessing.cpp.o
+In file included from /home/jim/Workspace/AstronomyImageProcessing/src/preprocessing.cpp:1:
+/home/jim/Workspace/AstronomyImageProcessing/include/preprocessing.hpp:18:45: error: 'size_t' has not been declared
+   18 |     static void normalizeImage(float* data, size_t size);
+      |                                             ^~~~~~
+/home/jim/Workspace/AstronomyImageProcessing/include/preprocessing.hpp:27:56: error: 'size_t' has not been declared
+   27 |     static void calculateStatistics(const float* data, size_t size,
+      |                                                        ^~~~~~
+/home/jim/Workspace/AstronomyImageProcessing/src/preprocessing.cpp:8:6: error: no declaration matches 'void astro::Preprocessing::normalizeImage(float*, size_t)'
+    8 | void Preprocessing::normalizeImage(float* data, size_t size) {
+      |      ^~~~~~~~~~~~~
+In file included from /home/jim/Workspace/AstronomyImageProcessing/src/preprocessing.cpp:1:
+/home/jim/Workspace/AstronomyImageProcessing/include/preprocessing.hpp:18:17: note: candidate is: 'static void astro::Preprocessing::normalizeImage(float*, int)'
+   18 |     static void normalizeImage(float* data, size_t size);
+      |                 ^~~~~~~~~~~~~~
+/home/jim/Workspace/AstronomyImageProcessing/include/preprocessing.hpp:11:7: note: 'class astro::Preprocessing' defined here
+   11 | class Preprocessing {
+      |       ^~~~~~~~~~~~~
+/home/jim/Workspace/AstronomyImageProcessing/src/preprocessing.cpp:28:6: error: no declaration matches 'void astro::Preprocessing::calculateStatistics(const float*, size_t, float&, float&)'
+   28 | void Preprocessing::calculateStatistics(const float* data, size_t size,
+      |      ^~~~~~~~~~~~~
+In file included from /home/jim/Workspace/AstronomyImageProcessing/src/preprocessing.cpp:1:
+/home/jim/Workspace/AstronomyImageProcessing/include/preprocessing.hpp:27:17: note: candidate is: 'static void astro::Preprocessing::calculateStatistics(const float*, int, float&, float&)'
+   27 |     static void calculateStatistics(const float* data, size_t size,
+      |                 ^~~~~~~~~~~~~~~~~~~
+/home/jim/Workspace/AstronomyImageProcessing/include/preprocessing.hpp:11:7: note: 'class astro::Preprocessing' defined here
+   11 | class Preprocessing {
+      |       ^~~~~~~~~~~~~
+make[2]: *** [CMakeFiles/astro_process.dir/build.make:107: CMakeFiles/astro_process.dir/src/preprocessing.cpp.o] Error 1
+make[2]: *** Waiting for unfinished jobs....
+/home/jim/Workspace/AstronomyImageProcessing/src/cuda/fft_processor.cu(141): error: __host__ or __device__ annotation on lambda requires --extended-lambda nvcc flag
+                                           (float* data, int n, float scale) {
+                                           ^
+
+/home/jim/Workspace/AstronomyImageProcessing/src/cuda/fft_processor.cu(150): error: A __global__ function or function template cannot be a member function
+                __attribute__((global)) 
+                               ^
+
+2 errors detected in the compilation of "/home/jim/Workspace/AstronomyImageProcessing/src/cuda/fft_processor.cu".
+make[2]: *** [CMakeFiles/astro_process.dir/build.make:136: CMakeFiles/astro_process.dir/src/cuda/fft_processor.cu.o] Error 2
+make[1]: *** [CMakeFiles/Makefile2:162: CMakeFiles/astro_process.dir/all] Error 2
+make[1]: *** Waiting for unfinished jobs....
+[ 33%] Linking CXX static library ../../../lib/libgtest.a
+[ 33%] Built target gtest
+make: *** [Makefile:146: all] Error 2

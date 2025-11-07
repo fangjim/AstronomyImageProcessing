@@ -1,4 +1,21 @@
 cmake_minimum_required(VERSION 3.18)
+
+# Set CUDA host compiler to use conda's GCC if in conda environment
+if(DEFINED ENV{CONDA_PREFIX})
+    set(CMAKE_CUDA_HOST_COMPILER "$ENV{CONDA_PREFIX}/bin/x86_64-conda-linux-gnu-gcc" CACHE FILEPATH "CUDA host compiler")
+    message(STATUS "Using conda GCC for CUDA: ${CMAKE_CUDA_HOST_COMPILER}")
+endif()
+
+# Set CUDA architectures BEFORE project() call to avoid CMake error
+# Common values:
+#   60, 61 - Pascal (GTX 10xx)
+#   70, 75 - Volta/Turing (RTX 20xx)
+#   80, 86 - Ampere (RTX 30xx)
+#   89, 90 - Ada/Hopper (RTX 40xx)
+if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+    set(CMAKE_CUDA_ARCHITECTURES "60;70;75;80;86;89")
+endif()
+
 project(AstronomyImageProcessing LANGUAGES CXX CUDA)
 
 # Export compile commands for IntelliSense
@@ -54,14 +71,8 @@ set(CUDA_SOURCES
 # Create executable
 add_executable(astro_process ${SOURCES} ${CUDA_SOURCES})
 
-# Set CUDA architecture (adjust for your GPU)
-# Common values:
-#   60, 61 - Pascal (GTX 10xx)
-#   70, 75 - Volta/Turing (RTX 20xx)
-#   80, 86 - Ampere (RTX 30xx)
-#   89 - Ada Lovelace (RTX 40xx)
+# CUDA architectures are already set globally above
 set_target_properties(astro_process PROPERTIES
-    CUDA_ARCHITECTURES "60;70;75;80;86"
     CUDA_SEPARABLE_COMPILATION ON
 )
 
@@ -101,7 +112,6 @@ add_test(NAME FitsIOTest COMMAND test_fits_io)
 # Test for Memory Manager
 add_executable(test_memory_manager tests/test_memory_manager.cpp src/memory_manager.cpp)
 set_target_properties(test_memory_manager PROPERTIES
-    CUDA_ARCHITECTURES "60;70;75;80;86"
     CUDA_SEPARABLE_COMPILATION ON
 )
 target_link_libraries(test_memory_manager 

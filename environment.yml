@@ -1,0 +1,29 @@
+name: astro-processing
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  # Core build tools
+  - python=3.10
+  - cmake>=3.18
+  - make
+  
+  # GCC 11 (compatible with CUDA 12.3)
+  - gxx_linux-64=11.4
+  - gcc_linux-64=11.4
+  
+  # Scientific libraries
+  - cfitsio
+  
+  # Python packages for visualization and testing
+  - astropy
+  - matplotlib
+  - numpy
+  - scipy
+  
+  # Development tools
+  - pip
+  
+  # Pip-only dependencies
+  - pip:
+    - pytest

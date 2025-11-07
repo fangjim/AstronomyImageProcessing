@@ -53,6 +53,14 @@ __global__ void applyFrequencyFilter(cufftComplex* freqData, int width, int heig
     freqData[idx].y *= filterValue;
 }
 
+// CUDA kernel for normalizing FFT output
+__global__ void normalizeKernel(float* data, int n, float scale) {
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx < n) {
+        data[idx] *= scale;
+    }
+}
+
 FFTProcessor::FFTProcessor(int width, int height)
     : width_(width), height_(height), d_freqData_(nullptr) {
     
@@ -133,29 +141,11 @@ void FFTProcessor::applyFilter(float* d_input, float* d_output,
     float scale = 1.0f / (width_ * height_);
     int numPixels = width_ * height_;
     
-    // Simple normalization kernel
+    // Launch normalization kernel
     int threadsPerBlock = 256;
     int blocksPerGrid = (numPixels + threadsPerBlock - 1) / threadsPerBlock;
     
-    // Launch normalization kernel
-    auto normalizeKernel = [=] __device__ (float* data, int n, float scale) {
-        int idx = blockIdx.x * blockDim.x + threadIdx.x;
-        if (idx < n) {
-            data[idx] *= scale;
-        }
-    };
-    
-    // We need to use a proper kernel, so let's create it inline
-    struct NormalizeHelper {
-        static __global__ void normalize(float* data, int n, float scale) {
-            int idx = blockIdx.x * blockDim.x + threadIdx.x;
-            if (idx < n) {
-                data[idx] *= scale;
-            }
-        }
-    };
-    
-    NormalizeHelper::normalize<<<blocksPerGrid, threadsPerBlock>>>(
+    normalizeKernel<<<blocksPerGrid, threadsPerBlock>>>(
         d_output, numPixels, scale);
     
     cudaStatus = cudaDeviceSynchronize();
