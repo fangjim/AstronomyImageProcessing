@@ -2,6 +2,22 @@
 
 GPU-accelerated parallel image processing suite for astronomical FITS data.
 
+## 🚀 Quick Start - Run the Demo!
+
+```bash
+./run_demo.sh demo/HorseHead.fits
+```
+
+This will:
+- ✅ Process the image with 3 different filters (lowpass, highpass, bandpass)
+- ✅ Detect and classify astronomical objects (stars, galaxies, etc.)
+- ✅ Generate visualizations showing before/after comparisons
+- ✅ Save all results to `demo_output/` directory
+
+**View the results:** Open the PNG files in `demo_output/` to see the complete pipeline in action!
+
+---
+
 ## Team Members
 - **Jim Fang** - Technical Lead
 - **Matthew Olan** - Concurrency Specialist  
@@ -15,16 +31,35 @@ ECE 379K - Multithreaded Programming Arch/Tools
 
 This project implements a GPU-accelerated processing pipeline for astronomical images in FITS format. The system leverages CUDA for GPU computation and implements:
 
-- FITS file I/O using CFITSIO library
-- GPU-accelerated FFT filtering with cuFFT
-- Efficient CPU-GPU memory management with pinned memory
+- **FITS I/O**: Read/write FITS files using CFITSIO library
+- **FFT Filtering**: GPU-accelerated filtering with cuFFT (lowpass, highpass, bandpass)
+- **Memory Management**: Efficient CPU-GPU transfers with pinned memory and async operations
+- **ROI Detection**: Automatic detection of bright astronomical objects
+- **Feature Extraction**: Morphological analysis and object classification
+- **Catalog Export**: Export detected features to standard text catalogs
+
+## Features
+
+### Core Processing
+- FITS file I/O with header metadata preservation
+- GPU-accelerated FFT filtering (lowpass, highpass, bandpass)
 - Asynchronous data transfers using CUDA streams
+- Pinned memory for efficient CPU-GPU communication
+- Hot pixel removal and image statistics
+
+### ROI Detection & Feature Extraction
+- **Automatic Object Detection**: Finds bright regions using flood-fill algorithm
+- **Morphological Analysis**: Extracts shape parameters (ellipticity, axes, orientation)
+- **Photometry**: Measures peak brightness, total flux, background levels
+- **Object Classification**: Identifies stars, galaxies, transients, and artifacts
+- **Catalog Export**: Outputs feature catalogs in text format
 
 ## Performance Goals
 
 - **Target**: 10× minimum speedup over CPU baseline
 - **Expected**: 15-20× speedup for typical image sizes
 - **Image Support**: 512×512 to 8192×8192 pixels
+- **ROI Processing**: Sub-millisecond per object detection
 
 ## Prerequisites
 
@@ -91,6 +126,13 @@ nvcc --version
 
 # Apply bandpass filter
 ./astro_process input.fits output.fits --filter bandpass --cutoff 0.15
+
+# Detect bright objects and extract features
+./astro_process input.fits output.fits --roi --threshold 5.0 --catalog features.txt
+
+# Full pipeline with filtering and feature extraction
+./astro_process input.fits output.fits --filter lowpass --cutoff 0.1 \
+    --roi --threshold 5.0 --catalog my_sources.txt
 ```
 
 ### Command-Line Options
@@ -99,8 +141,11 @@ nvcc --version
 Usage: astro_process <input.fits> <output.fits> [options]
 
 Options:
-  --filter <type>     Filter type: lowpass, highpass, bandpass
+  --filter <type>     Filter type: lowpass, highpass, bandpass (default: lowpass)
   --cutoff <freq>     Cutoff frequency (0.0-1.0, default: 0.1)
+  --roi               Enable ROI detection and feature extraction
+  --threshold <val>   ROI detection threshold in sigma (default: 5.0)
+  --catalog <file>    Feature catalog output file (default: features.txt)
   --help              Show help message
 ```
 
@@ -110,17 +155,26 @@ Options:
 astronomy-processing/
 ├── CMakeLists.txt              # Build configuration
 ├── README.md                   # This file
+├── ROI_FEATURE_EXTRACTION.md   # ROI & feature extraction documentation
 ├── include/                    # Header files
 │   ├── fits_io.hpp            # FITS I/O interface
 │   ├── memory_manager.hpp     # Memory management
-│   └── fft_processor.hpp      # FFT processing
+│   ├── fft_processor.hpp      # FFT processing
+│   ├── preprocessing.hpp      # CPU preprocessing
+│   ├── roi_selector.hpp       # ROI detection
+│   └── feature_extractor.hpp  # Feature extraction
 ├── src/                        # Source files
 │   ├── main.cpp               # Main program
 │   ├── fits_io.cpp            # FITS I/O implementation
 │   ├── memory_manager.cpp     # Memory management implementation
+│   ├── preprocessing.cpp      # Preprocessing implementation
+│   ├── roi_selector.cpp       # ROI detection implementation
+│   ├── feature_extractor.cpp  # Feature extraction implementation
 │   └── cuda/                  # CUDA kernels
 │       └── fft_processor.cu   # FFT processing kernels
-└── tests/                      # Unit tests (to be added)
+└── tests/                      # Unit tests
+    ├── test_fits_io.cpp       # FITS I/O tests
+    └── test_memory_manager.cpp # Memory management tests
 ```
 
 ## Current Status

@@ -1,0 +1,17 @@
+# Astronomical Feature Catalog
+# Columns:
+#  1. X position (pixels)
+#  2. Y position (pixels)
+#  3. Centroid X (precise, pixels)
+#  4. Centroid Y (precise, pixels)
+#  5. Peak brightness
+#  6. Total flux
+#  7. Background flux
+#  8. Major axis (pixels)
+#  9. Minor axis (pixels)
+# 10. Ellipticity
+# 11. Position angle (radians)
+# 12. Signal-to-noise ratio
+# 13. Sharpness
+# 14. Type (0=Star, 1=Galaxy, 2=Transient, 3=Artifact, 4=Unknown)
+#

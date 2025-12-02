@@ -43,6 +43,8 @@ set(SOURCES
     src/fits_io.cpp
     src/memory_manager.cpp
     src/preprocessing.cpp
+    src/roi_selector.cpp
+    src/feature_extractor.cpp
     src/main.cpp
 )
 

@@ -2,6 +2,8 @@
 #include "memory_manager.hpp"
 #include "fft_processor.hpp"
 #include "preprocessing.hpp"
+#include "roi_selector.hpp"
+#include "feature_extractor.hpp"
 #include <iostream>
 #include <string>
 #include <chrono>
@@ -11,6 +13,9 @@ void printUsage(const char* progName) {
               << "\nOptions:\n"
               << "  --filter <type>     Filter type: lowpass, highpass, bandpass (default: lowpass)\n"
               << "  --cutoff <freq>     Cutoff frequency (0.0-1.0, default: 0.1)\n"
+              << "  --roi               Enable ROI detection and feature extraction\n"
+              << "  --threshold <val>   ROI detection threshold in sigma (default: 5.0)\n"
+              << "  --catalog <file>    Feature catalog output file (default: features.txt)\n"
               << "  --help              Show this help message\n"
               << std::endl;
 }
@@ -28,6 +33,9 @@ int main(int argc, char* argv[]) {
         
         astro::FilterType filterType = astro::FilterType::LOWPASS;
         float cutoffFreq = 0.1f;
+        bool enableROI = false;
+        float roiThreshold = 5.0f;
+        std::string catalogFile = "features.txt";
         
         // Parse optional arguments
         for (int i = 3; i < argc; ++i) {
@@ -56,6 +64,15 @@ int main(int argc, char* argv[]) {
                     std::cerr << "Cutoff frequency must be between 0.0 and 1.0" << std::endl;
                     return 1;
                 }
+            }
+            else if (arg == "--roi") {
+                enableROI = true;
+            }
+            else if (arg == "--threshold" && i + 1 < argc) {
+                roiThreshold = std::stof(argv[++i]);
+            }
+            else if (arg == "--catalog" && i + 1 < argc) {
+                catalogFile = argv[++i];
             }
         }
         
@@ -154,6 +171,31 @@ int main(int argc, char* argv[]) {
         endTime = std::chrono::high_resolution_clock::now();
         duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime);
         std::cout << "  Time: " << duration.count() << " ms" << std::endl;
+        
+        // Optional: ROI detection and feature extraction
+        if (enableROI) {
+            std::cout << "\n[OPTIONAL] ROI Detection and Feature Extraction..." << std::endl;
+            startTime = std::chrono::high_resolution_clock::now();
+            
+            // Detect regions of interest
+            astro::ROISelector roiSelector(image.width, image.height);
+            std::vector<astro::ROI> rois = roiSelector.detectBrightRegions(
+                image.data.data(), roiThreshold);
+            
+            std::cout << "  Detected " << rois.size() << " regions of interest" << std::endl;
+            
+            // Extract features from ROIs
+            astro::FeatureExtractor featureExtractor(image.width, image.height);
+            std::vector<astro::AstronomicalFeature> features = 
+                featureExtractor.extractFeatures(image.data.data(), rois);
+            
+            // Export feature catalog
+            featureExtractor.exportCatalog(features, catalogFile);
+            
+            endTime = std::chrono::high_resolution_clock::now();
+            duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime);
+            std::cout << "  Time: " << duration.count() << " ms" << std::endl;
+        }
         
         // Write output FITS file with metadata
         astro::FITSWriter writer(outputFile);

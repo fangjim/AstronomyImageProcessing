@@ -3,6 +3,14 @@
 #include <stdexcept>
 #include <cmath>
 
+// Normalization kernel declaration
+__global__ void normalizeKernel(float* data, int n, float scale) {
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx < n) {
+        data[idx] *= scale;
+    }
+}
+
 namespace astro {
 
 // CUDA kernel for applying frequency domain filter
@@ -138,24 +146,7 @@ void FFTProcessor::applyFilter(float* d_input, float* d_output,
     int blocksPerGrid = (numPixels + threadsPerBlock - 1) / threadsPerBlock;
     
     // Launch normalization kernel
-    auto normalizeKernel = [=] __device__ (float* data, int n, float scale) {
-        int idx = blockIdx.x * blockDim.x + threadIdx.x;
-        if (idx < n) {
-            data[idx] *= scale;
-        }
-    };
-    
-    // We need to use a proper kernel, so let's create it inline
-    struct NormalizeHelper {
-        static __global__ void normalize(float* data, int n, float scale) {
-            int idx = blockIdx.x * blockDim.x + threadIdx.x;
-            if (idx < n) {
-                data[idx] *= scale;
-            }
-        }
-    };
-    
-    NormalizeHelper::normalize<<<blocksPerGrid, threadsPerBlock>>>(
+    normalizeKernel<<<blocksPerGrid, threadsPerBlock>>>(
         d_output, numPixels, scale);
     
     cudaStatus = cudaDeviceSynchronize();
