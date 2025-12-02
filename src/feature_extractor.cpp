@@ -235,29 +235,60 @@ void FeatureExtractor::calculateMoments(const float* data, int width, int height
 
 void FeatureExtractor::classifyFeature(AstronomicalFeature& feature, 
                                       const float* data) {
-    // Simple classification based on morphology
+    // Classification based on morphology and photometry
     
-    // Check SNR first
+    // Low SNR = noise/artifacts
     if (feature.snr < 3.0f) {
         feature.type = AstronomicalFeature::Type::ARTIFACT;
         return;
     }
     
-    // Stars: point sources (low ellipticity, high sharpness)
-    if (feature.ellipticity < 0.3f && feature.sharpness > 2.0f && 
-        feature.majorAxis < 5.0f) {
+    // Stars: compact, circular, concentrated flux
+    // - Small (< 3.5 pixels major axis)
+    // - Nearly circular (ellipticity < 0.35)
+    // - Reasonable sharpness (> 1.15)
+    if (feature.majorAxis < 3.5f && 
+        feature.ellipticity < 0.35f && 
+        feature.sharpness > 1.15f) {
         feature.type = AstronomicalFeature::Type::STAR;
     }
-    // Galaxies: extended sources (moderate ellipticity, larger size)
-    else if (feature.majorAxis > 5.0f && feature.ellipticity < 0.7f) {
+    // Galaxies/Nebulae: extended sources
+    // - Larger (> 5 pixels)
+    // - Can be elongated or round
+    // - Moderate sharpness
+    else if (feature.majorAxis > 5.0f) {
         feature.type = AstronomicalFeature::Type::GALAXY;
     }
-    // Transients: bright, compact, high SNR
-    else if (feature.snr > 10.0f && feature.majorAxis < 10.0f && 
-             feature.peakBrightness > feature.backgroundFlux * 5.0f) {
+    // Transients: medium-sized, exceptionally bright and high SNR
+    // - Medium size (3-5 pixels)
+    // - Very high SNR (> 18)
+    // - Exceptionally bright
+    else if (feature.snr > 18.0f && 
+             feature.majorAxis >= 3.0f && 
+             feature.majorAxis <= 5.0f &&
+             feature.peakBrightness > feature.backgroundFlux * 10.0f) {
         feature.type = AstronomicalFeature::Type::TRANSIENT;
     }
-    // Unknown
+    // Medium-sized objects (3.5-5 pixels)
+    // Could be faint stars, compact regions, or bright knots
+    else if (feature.majorAxis >= 3.5f && feature.majorAxis <= 5.0f) {
+        // High SNR and fairly circular = probable transient or bright star
+        if (feature.snr > 12.0f && feature.ellipticity < 0.25f) {
+            feature.type = AstronomicalFeature::Type::TRANSIENT;
+        }
+        // Moderate properties = compact galaxy/nebula region
+        else if (feature.sharpness > 1.25f) {
+            feature.type = AstronomicalFeature::Type::GALAXY;
+        }
+        else {
+            feature.type = AstronomicalFeature::Type::UNKNOWN;
+        }
+    }
+    // Remaining small objects with good SNR = likely stars
+    else if (feature.snr > 8.0f && feature.majorAxis < 3.5f) {
+        feature.type = AstronomicalFeature::Type::STAR;
+    }
+    // Everything else
     else {
         feature.type = AstronomicalFeature::Type::UNKNOWN;
     }

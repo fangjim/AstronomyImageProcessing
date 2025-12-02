@@ -8,11 +8,38 @@ Run the complete astronomy image processing pipeline on any FITS image:
 ./run_demo.sh demo/HorseHead.fits
 ```
 
-That's it! The script will:
+### Custom Filter Cutoffs
 
-1. ✅ **Lowpass Filter** - Smooth the image, remove noise
-2. ✅ **Highpass Filter** - Sharpen, detect point sources (stars)
-3. ✅ **Bandpass Filter** - Isolate specific spatial scales
+Control how aggressive each filter is:
+
+```bash
+./run_demo.sh <input.fits> [lowpass] [highpass] [bandpass]
+```
+
+**Examples:**
+```bash
+# Use defaults (0.1, 0.15, 0.12)
+./run_demo.sh demo/HorseHead.fits
+
+# More aggressive smoothing and sharper stars
+./run_demo.sh demo/HorseHead.fits 0.05 0.2 0.1
+
+# Only change lowpass cutoff
+./run_demo.sh demo/HorseHead.fits 0.15
+
+# Show help with filter guide
+./run_demo.sh
+```
+
+**Cutoff ranges:** 0.0 - 0.5 (smaller = more aggressive filtering)
+
+**See FILTER_GUIDE.md for detailed explanations of each filter type and how to choose optimal values.**
+
+### What the Script Does
+
+1. ✅ **Lowpass Filter** - Smooth the image, remove noise (default cutoff: 0.1)
+2. ✅ **Highpass Filter** - Sharpen, detect point sources (default cutoff: 0.15)
+3. ✅ **Bandpass Filter** - Isolate specific spatial scales (default cutoff: 0.12)
 4. ✅ **ROI Detection** - Automatically find bright objects
 5. ✅ **Feature Extraction** - Measure size, shape, brightness
 6. ✅ **Object Classification** - Identify stars, galaxies, transients

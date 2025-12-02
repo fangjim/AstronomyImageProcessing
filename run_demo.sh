@@ -9,13 +9,51 @@ BLUE='\033[0;34m'
 YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
+# Default cutoff frequencies
+LOWPASS_CUTOFF=0.1
+HIGHPASS_CUTOFF=0.15
+BANDPASS_CUTOFF=0.12
+
 echo "======================================"
 echo "  Astronomy Image Processing Demo"
 echo "======================================"
 echo ""
 
-# Get input file from argument or use default
-INPUT_FILE="${1:-demo/rosat_pspc_rdf2_3_bk1.fits}"
+# Check if input file is provided
+if [ $# -eq 0 ]; then
+    echo "Usage: $0 <input_fits_file> [lowpass_cutoff] [highpass_cutoff] [bandpass_cutoff]"
+    echo ""
+    echo "Arguments:"
+    echo "  input_fits_file    - Path to input FITS file"
+    echo "  lowpass_cutoff     - Lowpass filter cutoff (default: 0.1, range: 0.0-0.5)"
+    echo "  highpass_cutoff    - Highpass filter cutoff (default: 0.15, range: 0.0-0.5)"
+    echo "  bandpass_cutoff    - Bandpass filter cutoff (default: 0.12, range: 0.0-0.5)"
+    echo ""
+    echo "Filter Guide:"
+    echo "  • Lowpass:  Smaller = more smoothing (try 0.05-0.2)"
+    echo "  • Highpass: Larger = more detail preserved (try 0.1-0.3)"
+    echo "  • Bandpass: Tunes feature scale (try 0.08-0.2)"
+    echo ""
+    echo "Examples:"
+    echo "  $0 demo/HorseHead.fits                    # Use defaults"
+    echo "  $0 demo/HorseHead.fits 0.05 0.2 0.1       # Custom cutoffs"
+    echo "  $0 demo/HorseHead.fits 0.15               # Only change lowpass"
+    exit 1
+fi
+
+# Get input file from argument
+INPUT_FILE="$1"
+
+# Override defaults if provided
+if [ $# -ge 2 ]; then
+    LOWPASS_CUTOFF="$2"
+fi
+if [ $# -ge 3 ]; then
+    HIGHPASS_CUTOFF="$3"
+fi
+if [ $# -ge 4 ]; then
+    BANDPASS_CUTOFF="$4"
+fi
 
 # Create output directory
 mkdir -p demo_output
@@ -46,6 +84,13 @@ if [ ! -f "build/astro_process" ]; then
     echo ""
 fi
 
+# Display settings
+echo -e "${BLUE}Filter Cutoff Frequencies:${NC}"
+echo "  Lowpass:  $LOWPASS_CUTOFF  (keeps large-scale structure, removes details)"
+echo "  Highpass: $HIGHPASS_CUTOFF (keeps fine details, removes background)"
+echo "  Bandpass: $BANDPASS_CUTOFF (keeps medium-scale features)"
+echo ""
+
 # Run different processing modes
 echo -e "${BLUE}[1/3] Lowpass Filter + ROI Detection${NC}"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -53,9 +98,9 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
     "$INPUT_FILE" \
     demo_output/lowpass_filtered.fits \
     --filter lowpass \
-    --cutoff 0.1 \
+    --cutoff $LOWPASS_CUTOFF \
     --roi \
-    --threshold 3.0 \
+    --threshold 1.5 \
     --catalog demo_output/lowpass_features.txt \
     2>&1 | grep -E "Time:|features|regions"
 echo ""
@@ -66,7 +111,7 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
     "$INPUT_FILE" \
     demo_output/highpass_filtered.fits \
     --filter highpass \
-    --cutoff 0.15 \
+    --cutoff $HIGHPASS_CUTOFF \
     --roi \
     --threshold 5.0 \
     --catalog demo_output/highpass_features.txt \
@@ -79,7 +124,7 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
     "$INPUT_FILE" \
     demo_output/bandpass_filtered.fits \
     --filter bandpass \
-    --cutoff 0.12 \
+    --cutoff $BANDPASS_CUTOFF \
     --roi \
     --threshold 4.0 \
     --catalog demo_output/bandpass_features.txt \

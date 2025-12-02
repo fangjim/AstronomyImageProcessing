@@ -8,13 +8,37 @@ GPU-accelerated parallel image processing suite for astronomical FITS data.
 ./run_demo.sh demo/HorseHead.fits
 ```
 
+**With custom filter cutoffs:**
+```bash
+./run_demo.sh demo/HorseHead.fits 0.05 0.2 0.1
+```
+
 This will:
 - ✅ Process the image with 3 different filters (lowpass, highpass, bandpass)
-- ✅ Detect and classify astronomical objects (stars, galaxies, etc.)
+- ✅ Detect and classify astronomical objects (stars, galaxies, transients)
 - ✅ Generate visualizations showing before/after comparisons
 - ✅ Save all results to `demo_output/` directory
 
 **View the results:** Open the PNG files in `demo_output/` to see the complete pipeline in action!
+
+---
+
+## 📚 Documentation
+
+**New to frequency filters?** Start here:
+- **[HOW_FILTERS_WORK.md](HOW_FILTERS_WORK.md)** - Visual guide with diagrams explaining lowpass, highpass, and bandpass filters
+- **[VISUALIZATION_EXPLAINED.md](VISUALIZATION_EXPLAINED.md)** - Quick reference for understanding the output images
+
+**Want to customize?**
+- **[FILTER_GUIDE.md](FILTER_GUIDE.md)** - Complete technical guide to choosing cutoff frequencies
+- **[USER_GUIDE.md](USER_GUIDE.md)** - Usage instructions and examples
+
+**Filter Cutoff Guide:**
+| Filter | Default | Range | Effect |
+|--------|---------|-------|--------|
+| Lowpass | 0.1 | 0.05-0.2 | Smoothing (smaller = more blur) |
+| Highpass | 0.15 | 0.1-0.3 | Sharpening (larger = more detail) |
+| Bandpass | 0.12 | 0.08-0.2 | Scale selection (tunes feature size) |
 
 ---
 
@@ -43,6 +67,7 @@ This project implements a GPU-accelerated processing pipeline for astronomical i
 ### Core Processing
 - FITS file I/O with header metadata preservation
 - GPU-accelerated FFT filtering (lowpass, highpass, bandpass)
+- Customizable filter cutoff frequencies (command-line adjustable)
 - Asynchronous data transfers using CUDA streams
 - Pinned memory for efficient CPU-GPU communication
 - Hot pixel removal and image statistics
